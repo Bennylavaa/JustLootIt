@@ -1,6 +1,6 @@
 ## Interface: 11508, 20506
 ## Title: JustLootIt
-## Notes: LOOT THE FUCKING NPC!
+## Notes: Detects NPCs that must be looted before they can be skinned/herbed/mined (Core Hound, Underbog Colossus, etc.) and tells your group who can loot them.
 ## Author: Bennylavaa
 ## Version: 1.0.0
 ## SavedVariables: JustLootItDB

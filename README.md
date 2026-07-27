@@ -1,5 +1,7 @@
 # JustLootIt
 
+[Available on CurseForge](https://www.curseforge.com/wow/addons/justlootit)
+
 Some NPCs won't become skinnable, herbable, or mineable until *someone* actually opens their loot window - even if all that's in it is junk. If nobody loots the corpse, the raid quietly loses out on the gather. JustLootIt watches for those NPCs, figures out who currently has the right to loot them, and tells your group so it doesn't get missed.
 
 This is aimed at NPCs with that specific "must be looted before it can be gathered" quirk - things like the Ancient Core Hounds in Molten Core, Underbog Colossus, and similar mobs where the corpse is otherwise easy to walk right past without realizing it needed to be opened first.
