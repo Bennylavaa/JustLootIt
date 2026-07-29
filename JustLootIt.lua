@@ -1,13 +1,62 @@
 local addonName, addon = ...
 
 local GATHERABLE_IDS = {
-    [11671] = { name = "Core Hound", prof = "skin" },
-    [11672] = { name = "Core Hound", prof = "skin" },
-    [3100]  = { name = "Core Hound", prof = "skin" },
+    --MC
+    [11673]  = { name = "Ancient Core Hound", prof = "skin" },
+
+    --Hellfire Ramparts
+    [17280] = { name = "Shattered Hand Warhound", prof = "skin" },
+
+    --The Blood Furnace
+    [17401] = { name = "Felhound Manastalker", prof = "skin" },
+
+    --The Underbog
+    [17723] = { name = "Bog Giant", prof = "herb" },
+    [17731] = { name = "Fen Ray", prof = "skin" },
+    [17724] = { name = "Underbat", prof = "skin" },
+    [17734] = { name = "Underbog Lord", prof = "herb" },
+    [17725] = { name = "Underbog Lurker", prof = "herb" },
+    [17871] = { name = "Underbog Shambler", prof = "herb" },
+
+    --Sethekk Halls
+    [19428] = { name = "Cobalt Serpent", prof = "skin" },
+
+    --The Steamvault
+    [21694] = { name = "Bog Overlord", prof = "herb" },
+
+    --Shadow Labyrinth
+    [18642] = { name = "Fel Guardhound", prof = "skin" },
+
+    --The Shattered Halls
+    [17669] = { name = "Rabid Warhound", prof = "skin" },
+
+    --The Black Morass
+    [17952] = { name = "Darkwater Crocolisk", prof = "skin" },
+    [21697] = { name = "Infinite Chrono-Lord", prof = "skin" },
+    [21104] = { name = "Rift Keeper", prof = "skin" },
+    [21148] = { name = "Rift Keeper", prof = "skin" },
+    [17839] = { name = "Rift Lord", prof = "skin" },
+    [21140] = { name = "Rift Lord", prof = "skin" },
+    [18982] = { name = "Sable Jaguar", prof = "skin" },
+
+    --The Arcatraz
+    [20866] = { name = "Soul Devourer", prof = "skin" },
+    [20906] = { name = "Phase-Hunter", prof = "skin" },
+
+    --Kara
+    [21251] = { name = "Dreadbeast", prof = "skin" },
+    [16174] = { name = "Greater Shadowbat", prof = "skin" },
+    [16178] = { name = "Phase Hound", prof = "skin" },
+    [16173] = { name = "Shadowbat", prof = "skin" },
+    [16176] = { name = "Shadowbeast", prof = "skin" },
+    [16175] = { name = "Vampiric Shadowbat", prof = "skin" },
+
+    --SSC
     [21251] = { name = "Underbog Colossus", prof = "herb" },
+
+    --TK
     [20039] = { name = "Phoenix-Hawk", prof = "skin" },
     [20038] = { name = "Phoenix-Hawk Hatchling", prof = "skin" },
-    [18476] = { name = "Timber Worg", prof = "skin" },
 }
 
 local PROF_VERB = {
