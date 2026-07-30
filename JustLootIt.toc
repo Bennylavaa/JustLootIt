@@ -2,7 +2,7 @@
 ## Title: JustLootIt
 ## Notes: Detects NPCs that must be looted before they can be skinned/herbed/mined (Core Hound, Underbog Colossus, etc.) and tells your group who can loot them.
 ## Author: Bennylavaa
-## Version: 1.0.3
+## Version: 1.0.4
 ## SavedVariables: JustLootItDB
 
 JustLootIt.lua

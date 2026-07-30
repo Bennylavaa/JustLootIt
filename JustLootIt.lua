@@ -149,6 +149,10 @@ local function group_channel()
     return nil
 end
 
+local function in_group()
+    return IsInRaid() or IsInGroup()
+end
+
 local function broadcast(msg)
     local channel = group_channel()
     if channel then
@@ -236,12 +240,15 @@ local function report_lootable(guid, mob)
     confirmedGUIDs[guid] = true
     lootStatus[guid] = { looter = myName, mobName = mob.name }
 
-    local verb = PROF_VERB[mob.prof] or "looted"
+    if mob.prof then
+        local verb = PROF_VERB[mob.prof]
+        print("|cffffff00[JustLootIt]|r You can loot the " .. mob.name .. " - loot it so it can be " .. verb .. "!")
+        announce_lootable(guid, mob.name, myName, verb)
+    else
+        print("|cffffff00[JustLootIt]|r You can loot the " .. mob.name .. "!")
+    end
 
-    print("|cffffff00[JustLootIt]|r You can loot the " .. mob.name .. " - loot it (even the junk) so it can be " .. verb .. "!")
-
-    broadcast("LOOT:" .. guid .. ":" .. myName .. ":" .. mob.name .. ":" .. mob.prof)
-    announce_lootable(guid, mob.name, myName, verb)
+    broadcast("LOOT:" .. guid .. ":" .. myName .. ":" .. mob.name .. ":" .. (mob.prof or ""))
     schedule_expiry(guid)
 end
 
@@ -377,7 +384,9 @@ f:SetScript("OnEvent", function(self, event, ...)
                 dprint("received LOOT from " .. sender .. ": " .. mobName .. " -> " .. looter)
                 confirmedGUIDs[guid] = true
                 lootStatus[guid] = { looter = looter, mobName = mobName }
-                announce_lootable(guid, mobName, looter, PROF_VERB[prof] or "looted")
+                if prof and prof ~= "" then
+                    announce_lootable(guid, mobName, looter, PROF_VERB[prof] or "looted")
+                end
                 schedule_expiry(guid)
             end
         elseif msgType == "CLEAR" then
@@ -389,14 +398,17 @@ f:SetScript("OnEvent", function(self, event, ...)
     end
 
     if event == "COMBAT_LOG_EVENT_UNFILTERED" then
-        local _, subevent, _, _, _, _, _, destGUID = CombatLogGetCurrentEventInfo()
+        if not in_group() then return end
+
+        local _, subevent, _, _, _, _, _, destGUID, destName = CombatLogGetCurrentEventInfo()
         if subevent ~= "UNIT_DIED" then return end
+        if not (destGUID:match("^Creature%-") or destGUID:match("^Vehicle%-")) then return end
 
         local _, _, _, _, _, npcID = strsplit("-", destGUID)
-        local mob = GATHERABLE_IDS[tonumber(npcID)]
+        local mob = GATHERABLE_IDS[tonumber(npcID)] or (destName and { name = destName })
         if not mob then return end
 
-        dprint("tracked mob died: " .. mob.name .. " (" .. destGUID .. ")")
+        dprint("mob died: " .. mob.name .. " (" .. destGUID .. ")")
 
         C_Timer.After(1, function()
             check_loot_rights(destGUID, mob)
@@ -414,9 +426,9 @@ f:SetScript("OnEvent", function(self, event, ...)
         lootSlotsRemaining = GetNumLootItems()
         dprint("loot opened on " .. tostring(guid) .. " (" .. lootSlotsRemaining .. " slot(s))")
 
-        if guid then
+        if guid and in_group() then
             local _, _, _, _, _, npcID = strsplit("-", guid)
-            local mob = GATHERABLE_IDS[tonumber(npcID)]
+            local mob = GATHERABLE_IDS[tonumber(npcID)] or (UnitName("target") and { name = UnitName("target") })
             if mob then
                 check_loot_rights(guid, mob)
             end
