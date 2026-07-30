@@ -131,6 +131,8 @@ local lootStatus = {}
 
 local confirmedGUIDs = {}
 
+local clearedGUIDs = {}
+
 local addonUsers = {}
 
 local announcedGUIDs = {}
@@ -210,6 +212,25 @@ local function announce_lootable(guid, mobName, looterName, verb)
     SendChatMessage(raidMsg, channel, nil, nil)
 end
 
+local LOOT_RIGHTS_TIMEOUT = 120
+
+local function clear_lootable(guid)
+    clearedGUIDs[guid] = true
+    if not lootStatus[guid] then return end
+    dprint("clearing loot status for " .. guid)
+    lootStatus[guid] = nil
+    broadcast("CLEAR:" .. guid)
+end
+
+local function schedule_expiry(guid)
+    C_Timer.After(LOOT_RIGHTS_TIMEOUT, function()
+        if lootStatus[guid] then
+            dprint("loot status expired (no clear detected) for " .. guid)
+            clear_lootable(guid)
+        end
+    end)
+end
+
 local function report_lootable(guid, mob)
     local myName = UnitName("player")
     confirmedGUIDs[guid] = true
@@ -221,13 +242,7 @@ local function report_lootable(guid, mob)
 
     broadcast("LOOT:" .. guid .. ":" .. myName .. ":" .. mob.name .. ":" .. mob.prof)
     announce_lootable(guid, mob.name, myName, verb)
-end
-
-local function clear_lootable(guid)
-    if not lootStatus[guid] then return end
-    dprint("clearing loot status for " .. guid)
-    lootStatus[guid] = nil
-    broadcast("CLEAR:" .. guid)
+    schedule_expiry(guid)
 end
 
 local function report_possible_looters(guid, mob)
@@ -251,6 +266,10 @@ local function report_possible_looters(guid, mob)
 end
 
 local function check_loot_rights(guid, mob)
+    if clearedGUIDs[guid] then
+        dprint("check_loot_rights(" .. guid .. ") skipped, already cleared")
+        return
+    end
     local canLoot = CanLootUnit(guid)
     dprint("check_loot_rights(" .. guid .. ") CanLootUnit=" .. tostring(canLoot))
     if canLoot then
@@ -270,9 +289,10 @@ f:RegisterEvent("PLAYER_ENTERING_WORLD")
 f:RegisterEvent("GROUP_ROSTER_UPDATE")
 f:RegisterEvent("CHAT_MSG_ADDON")
 f:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
-f:RegisterEvent("LOOT_OPENED")
+f:RegisterEvent("LOOT_READY")
 f:RegisterEvent("LOOT_SLOT_CLEARED")
 f:RegisterEvent("LOOT_CLOSED")
+f:RegisterEvent("UNIT_LOOT")
 
 f:SetScript("OnEvent", function(self, event, ...)
     if event == "PLAYER_LOGIN" then
@@ -353,14 +373,16 @@ f:SetScript("OnEvent", function(self, event, ...)
 
         if msgType == "LOOT" then
             local guid, looter, mobName, prof = strsplit(":", rest)
-            if guid and looter and mobName then
+            if guid and looter and mobName and not clearedGUIDs[guid] then
                 dprint("received LOOT from " .. sender .. ": " .. mobName .. " -> " .. looter)
                 confirmedGUIDs[guid] = true
                 lootStatus[guid] = { looter = looter, mobName = mobName }
                 announce_lootable(guid, mobName, looter, PROF_VERB[prof] or "looted")
+                schedule_expiry(guid)
             end
         elseif msgType == "CLEAR" then
             dprint("received CLEAR from " .. sender .. " for " .. tostring(rest))
+            clearedGUIDs[rest] = true
             lootStatus[rest] = nil
         end
         return
@@ -420,6 +442,15 @@ f:SetScript("OnEvent", function(self, event, ...)
         end
 
         clear_lootable(guid)
+        return
+    end
+
+    if event == "UNIT_LOOT" then
+        local unitGUID, hasLoot = ...
+        dprint("UNIT_LOOT: guid=" .. tostring(unitGUID) .. " hasLoot=" .. tostring(hasLoot))
+        if not hasLoot and lootStatus[unitGUID] then
+            clear_lootable(unitGUID)
+        end
         return
     end
 end)
